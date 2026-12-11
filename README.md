@@ -1,3 +1,8 @@
+> **VendiDesk** is a modified version of CrossDesk, maintained separately for our own use.
+> It is not the official CrossDesk product and is not affiliated with or endorsed by the
+> CrossDesk project. See [vendidesk/NOTICE.md](vendidesk/NOTICE.md) and
+> [vendidesk/CHANGES.md](vendidesk/CHANGES.md). The original README follows unchanged.
+
 <div align="center">
   <img src="docs/images/crossdesk-banner.svg" width="420" alt="CrossDesk logo with the icon on the left and a two-tone wordmark on the right" />
   <p>A lightweight, cross-platform remote desktop for computers, browsers, mobile devices, and terminals, with DeskHub for viewing and controlling multiple desktops.</p>

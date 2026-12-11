@@ -14,7 +14,7 @@
 
 namespace crossdesk {
 
-inline constexpr char kUpdateServerHost[] = "version.crossdesk.cn";
+inline constexpr char kUpdateServerHost[] = "";  // VendiDesk: empty = update check disabled
 enum class UpdateCheckError { Failed, CertificateVerification };
 using UpdateCheckResult = std::variant<UpdateCheckError, VersionInfo>;
 

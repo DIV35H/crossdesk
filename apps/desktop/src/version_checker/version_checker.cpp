@@ -160,6 +160,7 @@ UpdateCheckResult ParseManifest(const std::string& body) {
 }  // namespace
 
 UpdateCheckResult CheckUpdateViaProxy(const HttpProxyRoute& proxy) {
+  if (kUpdateServerHost[0] == '\0') return UpdateCheckError::Failed;  // VendiDesk: disabled
   if (!proxy.valid) return UpdateCheckError::Failed;
   if (proxy.url.empty()) return CheckUpdate();
   std::string body;
@@ -175,6 +176,7 @@ UpdateCheckResult CheckUpdateViaProxy(const HttpProxyRoute& proxy) {
 }
 
 UpdateCheckResult CheckUpdate() {
+  if (kUpdateServerHost[0] == '\0') return UpdateCheckError::Failed;  // VendiDesk: disabled
   httplib::Client cli(std::string("https://") + kUpdateServerHost);
 
   cli.set_connection_timeout(5);

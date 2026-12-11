@@ -9,10 +9,13 @@
 
 ; Installer initial constants
 !define PRODUCT_NAME "CrossDesk"
+; VendiDesk: name shown to people. PRODUCT_NAME above stays, because registry
+; keys shared with the program are built from it.
+!define BRAND_NAME "VendiDesk"
 !define PRODUCT_VERSION "${VERSION}"
 !define PRODUCT_VERSION_NUMERIC "${VERSION_NUMERIC}"
-!define PRODUCT_PUBLISHER "CrossDesk"
-!define PRODUCT_WEB_SITE "https://www.crossdesk.cn/"
+!define PRODUCT_PUBLISHER "VendiDesk"
+!define PRODUCT_WEB_SITE "https://github.com/DIV35H/crossdesk"
 !define APP_NAME "CrossDesk"
 !define UNINSTALL_REG_KEY "CrossDesk"
 !define UNLOCK_CLSID "{FBEC31A3-7425-4EB0-9A95-C0F61B79CF3A}"
@@ -42,7 +45,7 @@ RequestExecutionLevel admin
 
 ; Add run-after-install option
 !define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_TEXT "Run ${PRODUCT_NAME}"
+!define MUI_FINISHPAGE_RUN_TEXT "Run ${BRAND_NAME}"
 !define MUI_FINISHPAGE_RUN_FUNCTION LaunchApp
 !define MUI_FINISHPAGE_NOREBOOTSUPPORT
 
@@ -88,15 +91,15 @@ Function .onInit
     ${EndIf}
 FunctionEnd
 
-Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
+Name "${BRAND_NAME} ${PRODUCT_VERSION}"
 OutFile "crossdesk-win-${TARGET_ARCH}-${PRODUCT_VERSION}.exe"
 VIProductVersion "${PRODUCT_VERSION_NUMERIC}"
-VIAddVersionKey /LANG=2052 "CompanyName" "CrossDesk"
-VIAddVersionKey /LANG=2052 "FileDescription" "CrossDesk Installer"
+VIAddVersionKey /LANG=2052 "CompanyName" "VendiDesk"
+VIAddVersionKey /LANG=2052 "FileDescription" "VendiDesk Installer"
 VIAddVersionKey /LANG=2052 "FileVersion" "${PRODUCT_VERSION}"
-VIAddVersionKey /LANG=2052 "LegalCopyright" "Copyright (C) CrossDesk contributors"
+VIAddVersionKey /LANG=2052 "LegalCopyright" "Copyright (C) CrossDesk contributors. Modified by VendiDesk."
 VIAddVersionKey /LANG=2052 "OriginalFilename" "crossdesk-win-${TARGET_ARCH}-${PRODUCT_VERSION}.exe"
-VIAddVersionKey /LANG=2052 "ProductName" "${PRODUCT_NAME}"
+VIAddVersionKey /LANG=2052 "ProductName" "${BRAND_NAME}"
 VIAddVersionKey /LANG=2052 "ProductVersion" "${PRODUCT_VERSION}"
 !if "${TARGET_ARCH}" == "x64"
     InstallDir "$PROGRAMFILES64\CrossDesk"
@@ -208,7 +211,7 @@ installApp:
     ; Write uninstall information
     WriteUninstaller "$INSTDIR\uninstall.exe"
 
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "DisplayName" "${PRODUCT_NAME}"
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "DisplayName" "${BRAND_NAME}"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "UninstallString" "$INSTDIR\uninstall.exe"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "DisplayVersion" "${PRODUCT_VERSION}"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "InstallLocation" "$INSTDIR"
@@ -223,10 +226,10 @@ SectionEnd
 
 Section -AdditionalIcons
     ; Desktop shortcut
-    CreateShortCut "$DESKTOP\${PRODUCT_NAME}.lnk" "$INSTDIR\CrossDesk.exe" "" "$INSTDIR\CrossDesk.exe"
+    CreateShortCut "$DESKTOP\${BRAND_NAME}.lnk" "$INSTDIR\CrossDesk.exe" "" "$INSTDIR\CrossDesk.exe"
 
     ; Start menu shortcut
-    CreateShortCut "$SMPROGRAMS\${PRODUCT_NAME}.lnk" "$INSTDIR\CrossDesk.exe" "" "$INSTDIR\CrossDesk.exe"
+    CreateShortCut "$SMPROGRAMS\${BRAND_NAME}.lnk" "$INSTDIR\CrossDesk.exe" "" "$INSTDIR\CrossDesk.exe"
 SectionEnd
 
 Section "Uninstall"
@@ -307,8 +310,8 @@ uninstallApp:
     RMDir /r "$INSTDIR"
 
     ; Delete desktop and start menu shortcuts
-    Delete "$DESKTOP\${PRODUCT_NAME}.lnk"
-    Delete "$SMPROGRAMS\${PRODUCT_NAME}.lnk"
+    Delete "$DESKTOP\${BRAND_NAME}.lnk"
+    Delete "$SMPROGRAMS\${BRAND_NAME}.lnk"
     SetShellVarContext all
     Delete "$SMPROGRAMS\${REPAIR_SHORTCUT}"
     SetShellVarContext current

@@ -1,0 +1,81 @@
+# VendiDesk: builds the Windows x64 installer and keeps it as a downloadable
+# artifact. Modelled on the "build-windows" job of the upstream build.yml,
+# without code signing, CUDA, AMF, the x86 build or publishing.
+#
+# Run it from the repository's Actions tab ("VendiDesk Windows installer" >
+# "Run workflow"), or by pushing to the vendidesk branch.
+name: VendiDesk Windows installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number for this build, e.g. 1.7.10"
+        required: false
+        default: "1.7.10"
+        type: string
+  push:
+    branches:
+      - vendidesk
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vendidesk-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  XMAKE_MIN_VERSION: "3.1.1"
+  VERSION_NUM: ${{ inputs.version || '1.7.10' }}
+  XMAKE_GLOBALDIR: D:\xmake_global
+
+jobs:
+  windows-x64:
+    name: Windows x64 installer
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - name: Cache xmake dependencies
+        uses: actions/cache@v5
+        with:
+          path: D:\xmake_global\.xmake\packages
+          key: "${{ runner.os }}-vendidesk-xmake-deps-${{ github.run_id }}"
+          restore-keys: |
+            ${{ runner.os }}-vendidesk-xmake-deps-
+
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Initialize submodules
+        run: git submodule update --init --recursive
+
+      - name: Ensure minimum Xmake version
+        uses: ./.github/actions/ensure-xmake
+        with:
+          minimum-version: ${{ env.XMAKE_MIN_VERSION }}
+
+      - name: Build and package Windows installer
+        shell: pwsh
+        run: |
+          xmake f -v -p windows -a x64 -m release --CROSSDESK_VERSION=$env:VERSION_NUM --CROSSDESK_PORTABLE=false --USE_CUDA=false -y
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          xmake b -vy crossdesk
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./apps/desktop/scripts/windows/pkg.ps1 -Version $env:VERSION_NUM -Arch x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Rename installer
+        shell: pwsh
+        run: |
+          $dir = "${{ github.workspace }}\apps\desktop\scripts\windows"
+          Copy-Item "$dir\crossdesk-win-x64-$env:VERSION_NUM.exe" "$dir\VendiDesk-win-x64-$env:VERSION_NUM-unsigned.exe"
+          Get-FileHash "$dir\VendiDesk-win-x64-$env:VERSION_NUM-unsigned.exe" -Algorithm SHA256 | Format-List
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v6
+        with:
+          name: VendiDesk-win-x64-${{ env.VERSION_NUM }}-unsigned
+          path: ${{ github.workspace }}/apps/desktop/scripts/windows/VendiDesk-win-x64-${{ env.VERSION_NUM }}-unsigned.exe
+          if-no-files-found: error
+          retention-days: 30
