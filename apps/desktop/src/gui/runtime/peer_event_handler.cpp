@@ -1,3 +1,4 @@
+#include "vendidesk_managed.h"  // VendiDesk
 #include "runtime/peer_event_handler.h"
 
 #include <remote_action.h>
@@ -95,6 +96,24 @@ bool PeerEventHandler::DataAllowed() const {
   if (!direct_bound_) return !owner_.config_center_->IsIpDirectOnly();
   auto session = direct_.lock();
   return session && session->authorized && !session->closing;
+}
+
+// VendiDesk (step 8): a code stored by `--enrol` is sent once after the
+// device signs in; the server answers with "vendidesk_enrol". The code itself
+// is never logged.
+void PeerEventHandler::SendVendiDeskEnrol(MiniRtcPeerPtr* peer) {
+  if (!peer) return;
+  const auto code = vendidesk::PendingEnrolCode();
+  if (!code) return;
+  const nlohmann::json message = {{"type", "vendidesk_enrol"},
+                                  {"code", *code},
+                                  {"host_name", vendidesk::ComputerName()},
+                                  {"platform", HostPlatformName(GuiRuntime::ClientPlatform())}};
+  const std::string payload = message.dump();
+  if (PeerSendSignalMessage(peer, payload.data(), payload.size()) != 0)
+    LOG_WARN("VendiDesk: could not send the enrolment code; will retry at the next sign-in");
+  else
+    LOG_INFO("VendiDesk: enrolment code sent to the server");
 }
 
 void PeerEventHandler::SendClientInfo(MiniRtcPeerPtr* peer,
@@ -208,6 +227,32 @@ void PeerEventHandler::OnSignalMessage(const char* message, size_t size,
     return;
   }
   std::string type = j["type"].get<std::string>();
+  // VendiDesk (steps 7-8): only the device's own connection, never a viewer's.
+  if (handler->viewer_target_.empty() && (type == "vendidesk_device" || type == "vendidesk_enrol")) {
+    if (type == "vendidesk_device") {
+      const auto managed = j.find("managed");
+      if (managed != j.end() && managed->is_boolean()) vendidesk::SetManaged(managed->get<bool>());
+    } else {
+      const auto status = j.value("status", "");
+      const auto reason = j.value("reason", "");
+      if (status == "success") {
+        vendidesk::ClearPendingEnrolCode();
+        vendidesk::SetManaged(true);
+        LOG_INFO("VendiDesk: this device is now in the device library ({})", reason);
+      } else if (reason == "code_unknown" || reason == "code_expired" || reason == "code_revoked" ||
+                 reason == "code_used_up" || reason == "unknown_device" || reason == "invalid_device_id") {
+        vendidesk::ClearPendingEnrolCode();  // will never work: do not keep trying
+        LOG_ERROR("VendiDesk: enrolment refused by the server: {}. Ask an admin for a new code.", reason);
+      } else {
+        LOG_WARN("VendiDesk: enrolment not done yet ({}); will retry at the next sign-in", reason);
+      }
+    }
+#ifdef _WIN32
+    if (runtime->unattended_host_ && runtime->local_host_ && type == "vendidesk_device")
+      runtime->local_host_->Send({{"op", "signal"}, {"message", s}});
+#endif
+    return;
+  }
 #ifdef _WIN32
   if (runtime->unattended_host_ && runtime->local_host_ &&
       (type == "presence" || type == "presence_update" ||
@@ -346,6 +391,7 @@ void PeerEventHandler::OnSignalStatus(MiniRtcSignalStatus status, const char* us
       runtime->need_to_send_recent_connections_ = true;
       LOG_INFO("Connected to signal server");
       SendClientInfo(runtime->peer_, client_id);
+      SendVendiDeskEnrol(runtime->peer_);  // VendiDesk
       std::lock_guard<std::mutex> lock(runtime->password_change_mutex_);
       if (runtime->credential_recovery_in_progress_) {
         if (!handler->device_login_.UsedPassword()) {

@@ -61,7 +61,14 @@ UninstPage custom un.DataPage un.LeaveDataPage
 !include "WinVer.nsh"
 !include "x64.nsh"
 !include "FileFunc.nsh"
+!include "StrFunc.nsh"
+${StrLoc}
 Var UpdateMode
+; VendiDesk (Phase 4, step 8): silent set-up switches
+;   /UNATTENDED          allow access before anyone signs in to Windows
+;   /ENROL=K7Q2-M9XD-4HTR  add this PC to the device library (implies /UNATTENDED)
+Var VendiDeskUnattended
+Var VendiDeskEnrolCode
 Var DriverSetupResult
 Var UnattendedBeforeInstall
 Var InstallFailureCode
@@ -89,6 +96,49 @@ Function .onInit
     ${IfNot} ${Errors}
         StrCpy $UpdateMode 1
     ${EndIf}
+    ; VendiDesk switches
+    StrCpy $VendiDeskUnattended 0
+    StrCpy $VendiDeskEnrolCode ""
+    ClearErrors
+    ${GetOptions} $0 "/UNATTENDED" $1
+    ${IfNot} ${Errors}
+        StrCpy $VendiDeskUnattended 1
+    ${EndIf}
+    ClearErrors
+    ${GetOptions} $0 "/ENROL=" $1
+    ${IfNot} ${Errors}
+        StrCpy $R0 $1
+        Call VendiDeskCheckEnrolCode
+        ${If} $R1 != "ok"
+            MessageBox MB_ICONSTOP|MB_OK "The enrolment code is not valid. Codes look like K7Q2-M9XD-4HTR." /SD IDOK
+            SetErrorLevel 2
+            Abort
+        ${EndIf}
+        StrCpy $VendiDeskEnrolCode $1
+        StrCpy $VendiDeskUnattended 1
+    ${EndIf}
+FunctionEnd
+
+; $R0: the code from the command line. $R1 = "ok" if it has 12-20 characters,
+; all letters, digits or dashes from the code alphabet. Anything else (quotes,
+; spaces, slashes) is refused, so it cannot add arguments to the command below.
+Function VendiDeskCheckEnrolCode
+    StrCpy $R1 ""
+    StrLen $R2 $R0
+    ${If} $R2 < 12
+    ${OrIf} $R2 > 20
+        Return
+    ${EndIf}
+    StrCpy $R3 0
+    ${DoWhile} $R3 < $R2
+        StrCpy $R4 $R0 1 $R3
+        ${StrLoc} $R5 "23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz-" $R4 ">"
+        ${If} $R5 == ""
+            Return
+        ${EndIf}
+        IntOp $R3 $R3 + 1
+    ${Loop}
+    StrCpy $R1 "ok"
 FunctionEnd
 
 Name "${BRAND_NAME} ${PRODUCT_VERSION}"
@@ -222,7 +272,35 @@ installApp:
     WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "NoRepair" 1
     WriteRegStr HKCU "Software\${PRODUCT_NAME}" "InstallDir" "$INSTDIR"
     Call VerifyUnattendedUpgrade
+    Call VendiDeskSetUp
 SectionEnd
+
+; VendiDesk: store the enrolment code first, then switch on unattended access,
+; so the machine host finds the code when it first signs in to the server.
+Function VendiDeskSetUp
+    ${If} $VendiDeskEnrolCode != ""
+        ClearErrors
+        ExecWait '"$INSTDIR\CrossDesk.exe" --enrol $VendiDeskEnrolCode' $0
+        ${If} ${Errors}
+        ${OrIf} $0 != 0
+            DetailPrint "VendiDesk: could not store the enrolment code."
+            IfSilent +2
+            MessageBox MB_ICONEXCLAMATION|MB_OK "VendiDesk could not store the enrolment code. Run CrossDesk.exe --enrol CODE from the VendiDesk folder as administrator."
+            SetErrorLevel 3
+        ${EndIf}
+    ${EndIf}
+    ${If} $VendiDeskUnattended = 1
+        ClearErrors
+        ExecWait '"$INSTDIR\CrossDesk.exe" --unattended-enable' $0
+        ${If} ${Errors}
+        ${OrIf} $0 != 0
+            DetailPrint "VendiDesk: could not switch on unattended access."
+            IfSilent +2
+            MessageBox MB_ICONEXCLAMATION|MB_OK "VendiDesk could not switch on unattended access. Run CrossDesk.exe --unattended-enable from the VendiDesk folder as administrator."
+            SetErrorLevel 4
+        ${EndIf}
+    ${EndIf}
+FunctionEnd
 
 Section -AdditionalIcons
     ; Desktop shortcut

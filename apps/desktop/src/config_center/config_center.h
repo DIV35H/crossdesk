@@ -7,6 +7,7 @@
 #ifndef _CONFIG_CENTER_H_
 #define _CONFIG_CENTER_H_
 
+#include "vendidesk_managed.h"  // VendiDesk
 #include <minirtc.h>
 
 #include <array>
@@ -134,7 +135,9 @@ class ConfigCenter {
   SlintBackendPreference GetSlintBackend() const;
   CONNECTION_MODE GetConnectionMode() const;
   bool IsIpDirectEnabled() const;
-  bool IsIpDirectOnly() const { return ip_direct_only_.load(); }
+  // VendiDesk: a device in the VendiDesk device library never uses direct
+  // LAN access, which would bypass the server's technician checks.
+  bool IsIpDirectOnly() const { return ip_direct_only_.load() && !vendidesk::IsManaged(); }
   VIDEO_ENCODE_FORMAT GetVideoEncodeFormat() const;
   int GetVideoEncodeFormatIndex() const;
   MiniRtcVideoCodec GetPreferredVideoCodec() const;

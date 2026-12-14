@@ -39,3 +39,28 @@ These still carry the original internal names. Until they are changed,
 Not changed, on purpose: the `crossdesk` code namespace, build option names
 (`CROSSDESK_*`), protocol labels and message names, and the font named
 "CrossDesk Message Spacing".
+
+## 2026-12-14 – Enrolment and library devices (VendiDesk Phase 4, step 8, part 1)
+
+- `apps/desktop/src/common/vendidesk_managed.{h,cpp}` (new): stores an
+  enrolment code (`%ProgramData%\VendiDesk\enrol-code`, readable only by
+  administrators and SYSTEM) and whether this device is in the VendiDesk
+  device library (`%ProgramData%\VendiDesk\managed`).
+- `apps/desktop/src/app/main.cpp`: new command `CrossDesk.exe --enrol CODE`
+  (administrator only).
+- `apps/desktop/src/gui/runtime/peer_event_handler.{h,cpp}`: after signing in
+  to the server, the device sends a stored code once (`vendidesk_enrol`); it
+  follows the server's `vendidesk_device` message about library membership.
+  The code is never written to the log.
+- `apps/desktop/src/config_center/config_center.{h,cpp}`,
+  `gui/runtime/lan_runtime.cpp`: a device in the library never uses direct
+  LAN access (it would bypass the server's technician checks); the setting is
+  forced off and the LAN listener stops.
+- `apps/desktop/scripts/windows/nsis_script.nsi`: silent install switches
+  `/UNATTENDED` (runs `--unattended-enable`) and `/ENROL=CODE` (runs
+  `--enrol`, then `--unattended-enable`). The code is checked against the code
+  alphabet before use.
+- `apps/desktop/xmake/targets.lua`: builds the new file into `private_file`.
+
+Not done yet: technician sign-in inside the app (needed before temporary
+access from the app can require a sign-in) and "Open in app" from the portal.

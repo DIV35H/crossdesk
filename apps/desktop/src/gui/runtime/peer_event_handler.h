@@ -90,6 +90,7 @@ private:
   std::string HistoryControllerId(const std::string& remote_id) const;
   void RecordIncomingConnection(const std::string& remote_id, int64_t connected_at);
   static void SendClientInfo(MiniRtcPeerPtr* peer, const std::string& client_id);
+  static void SendVendiDeskEnrol(MiniRtcPeerPtr* peer);  // VendiDesk
   bool QueueEarlyData(const char* data, size_t size, const char* label,
                       size_t label_size);
   std::weak_ptr<lan::Session> direct_;

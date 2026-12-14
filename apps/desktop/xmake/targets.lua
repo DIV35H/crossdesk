@@ -96,10 +96,13 @@ function setup_targets()
     target("private_file")
         set_kind("static")
         add_files("apps/desktop/src/common/private_file.cpp")
+        -- VendiDesk: enrolment code and "managed device" state, needed by
+        -- config_center, which every app target links through this library.
+        add_files("apps/desktop/src/common/vendidesk_managed.cpp")
         add_includedirs("apps/desktop/src/common", {public = true})
         add_packages("openssl3", {public = true})
         if is_os("windows") then
-            add_syslinks("Advapi32", {public = true})
+            add_syslinks("Advapi32", "Shell32", "Ole32", {public = true})
         end
 
     target("desktop_credentials")
@@ -124,6 +127,7 @@ function setup_targets()
         add_files("apps/desktop/src/common/*.cpp")
         remove_files("apps/desktop/src/common/private_file.cpp")
         remove_files("apps/desktop/src/common/credential_store.cpp")
+        remove_files("apps/desktop/src/common/vendidesk_managed.cpp")  -- VendiDesk: in private_file
         add_deps("private_file", "desktop_credentials")
         if is_os("windows") then
             add_files("apps/desktop/src/platform/windows/system_info.cpp",

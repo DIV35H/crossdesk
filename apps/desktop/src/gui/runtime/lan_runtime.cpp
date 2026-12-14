@@ -3,6 +3,7 @@
 #include <display_stream_id.h>
 
 #include "rd_log.h"
+#include "vendidesk_managed.h"  // VendiDesk
 #ifdef _WIN32
 #include "platform/windows/service/unattended_config.h"
 #include "platform/windows/service/shared_identity.h"
@@ -223,6 +224,9 @@ bool GuiRuntime::LanAvailable() const {
   return lan_ && !lan_stopping_ && !stopping_;
 }
 void GuiRuntime::TickLan() {
+  // VendiDesk: the server put this device into (or took it out of) the
+  // device library; switch direct LAN access off (or back on) now.
+  if (vendidesk::ConsumeManagedChange()) ApplyLanSettings();
   if (lan_) lan_->Tick();
   if (lan_ && lan_stopping_ && lan_->Quiescent()) {
     // Drain async authentication, media preparation and callbacks before

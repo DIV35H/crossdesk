@@ -35,6 +35,7 @@
 #endif
 
 #include "config_center.h"
+#include "vendidesk_managed.h"  // VendiDesk
 #include "path_manager.h"
 #include "platform/autostart_backend.h"
 #include "platform/instance_activation.h"
@@ -100,7 +101,9 @@ void PrintServiceCliUsage() {
       << "  --unattended-disable Stop the machine host and disable boot "
          "startup\n"
       << "  --unattended-status  Show machine host status and connection "
-         "credentials\n";
+         "credentials\n"
+      << "  --enrol CODE         Add this PC to the VendiDesk device library with an\n"
+         "                       enrolment code (VendiDesk)\n";
 }
 
 std::filesystem::path GetSiblingServiceExecutablePath() {
@@ -497,6 +500,21 @@ int main(int argc, char* argv[]) {
   if (argc == 2 &&
       std::strcmp(argv[1], crossdesk::kSlintRendererProbeArgument) == 0) {
     return crossdesk::RunSlintRendererProbe();
+  }
+  if (argc == 3 && std::strcmp(argv[1], "--enrol") == 0) {  // VendiDesk (step 8)
+    EnsureConsoleForCli();
+    if (!crossdesk::IsAdministratorProcess()) {
+      std::cerr << "Run this command from an administrator terminal.\n";
+      return 1;
+    }
+    std::string error;
+    if (!crossdesk::vendidesk::SavePendingEnrolCode(argv[2], error)) {
+      std::cerr << error << '\n';
+      return 1;
+    }
+    std::cout << "Enrolment code stored. This PC adds itself to the VendiDesk device library "
+                 "the next time it connects to the server.\n";
+    return 0;
   }
   if (argc > 1 && IsServiceCliCommand(argv[1])) {
     EnsureConsoleForCli();
