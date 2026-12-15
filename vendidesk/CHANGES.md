@@ -32,7 +32,7 @@ These still carry the original internal names. Until they are changed,
   install folder, and the installer file name;
 - the Windows service (`CrossDeskService`), registry keys, data folders and
   the login-screen component identifier;
-- the installer's wizard text (Simplified Chinese, as upstream);
+- (the installer wizard text was translated to English on 2026-12-15);
 - the Android, iOS and HarmonyOS apps (their translated texts were refreshed
   by the generator, nothing else), the MCP plug-in, and the documents in `docs/`.
 
@@ -64,3 +64,15 @@ Not changed, on purpose: the `crossdesk` code namespace, build option names
 
 Not done yet: technician sign-in inside the app (needed before temporary
 access from the app can require a sign-in) and "Open in app" from the portal.
+
+## 2026-12-15 – Installer in English
+
+- `apps/desktop/scripts/windows/nsis_script.nsi`: the installer and
+  uninstaller wizard is now English (upstream: Simplified Chinese). All
+  messages are translated, and the product is called VendiDesk in them. The
+  welcome page says VendiDesk is a modified version of CrossDesk. The Start
+  menu repair shortcut is now "VendiDesk Service Repair"; the old Chinese-named
+  shortcut is removed on upgrade and uninstall.
+- `Repair-CrossDesk-Service.cmd.in`: messages translated to English.
+- Unchanged on purpose: the install folder, file names, service name and
+  registry keys, so upgrades over existing installs keep working.
