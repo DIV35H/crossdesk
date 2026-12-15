@@ -37,6 +37,10 @@ void ClearPendingEnrolCode();
 
 // True if this device is in the VendiDesk device library.
 bool IsManaged();
+
+// False in VendiDesk builds: the app is only the PC being supported and
+// never starts a remote-control session itself.
+bool OutgoingConnectionsAllowed();
 // From the server. Persists the state where this process may (best effort).
 void SetManaged(bool managed);
 // True once after the managed state changed (to re-apply LAN settings).

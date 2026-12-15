@@ -424,6 +424,7 @@ function setup_targets()
 
     if is_os("windows") then
         target("crossdesk_privacy_window")
+            set_basename("vendidesk_privacy_window")  -- VendiDesk
             set_kind("shared")
             set_runtimes("MT")
             add_files("apps/desktop/src/platform/windows/privacy/band_module/main.cpp")
@@ -433,6 +434,8 @@ function setup_targets()
             add_syslinks("user32", "gdi32", "dwmapi")
 
         target("crossdesk_privacy_cursor_helper")
+
+            set_basename("vendidesk_privacy_cursor_helper")  -- VendiDesk
             set_kind("binary")
             add_files("apps/desktop/src/platform/windows/privacy/cursor_helper/main.cpp")
     end
@@ -706,6 +709,7 @@ function setup_targets()
 
     if not is_config("CROSSDESK_PORTABLE", true) then
         target("crossdesk_updater")
+            set_basename("vendidesk_updater")  -- VendiDesk
             set_kind("binary")
             add_deps("updater_core", "single_instance")
             add_packages("nlohmann_json")
@@ -895,12 +899,16 @@ function setup_targets()
                 "deps/submodules/minirtc/src/api")
 
         target("crossdesk_unlock")
+
+            set_basename("vendidesk_unlock")  -- VendiDesk
             set_kind("shared")
             add_files("apps/desktop/src/platform/windows/unlock/*.cpp",
                 "apps/desktop/src/platform/windows/unlock/credential_provider.def")
             add_syslinks("Advapi32", "Wtsapi32", "Credui", "Crypt32", "Secur32", "Shlwapi", "Ole32", "Uuid")
 
         target("crossdesk_service")
+
+            set_basename("vendidesk_service")  -- VendiDesk
             set_kind("binary")
             add_packages("nlohmann_json")
             add_includedirs("libs/wire/include")
@@ -915,6 +923,8 @@ function setup_targets()
                 "apps/desktop/src/platform/windows/screen_capturer")
 
         target("crossdesk_session_helper")
+
+            set_basename("vendidesk_session_helper")  -- VendiDesk
             set_kind("binary")
             add_deps("wgc_plugin", {inherit = false})
             add_packages("libyuv", "nlohmann_json")
@@ -936,6 +946,8 @@ function setup_targets()
     end
 
     target("crossdesk")
+
+        set_basename("vendidesk")  -- VendiDesk
         set_kind("binary")
         add_deps("rd_log", "desktop_common", "gui", "single_instance")
         if not is_config("CROSSDESK_PORTABLE", true) then

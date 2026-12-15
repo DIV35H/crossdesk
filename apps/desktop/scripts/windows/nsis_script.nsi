@@ -8,7 +8,7 @@
 !endif
 
 ; Installer initial constants
-!define PRODUCT_NAME "CrossDesk"
+!define PRODUCT_NAME "VendiDesk"
 ; VendiDesk: name shown to people. PRODUCT_NAME above stays, because registry
 ; keys shared with the program are built from it.
 !define BRAND_NAME "VendiDesk"
@@ -16,13 +16,13 @@
 !define PRODUCT_VERSION_NUMERIC "${VERSION_NUMERIC}"
 !define PRODUCT_PUBLISHER "VendiDesk"
 !define PRODUCT_WEB_SITE "https://github.com/DIV35H/crossdesk"
-!define APP_NAME "CrossDesk"
-!define UNINSTALL_REG_KEY "CrossDesk"
+!define APP_NAME "VendiDesk"
+!define UNINSTALL_REG_KEY "VendiDesk"
 !define UNLOCK_CLSID "{FBEC31A3-7425-4EB0-9A95-C0F61B79CF3A}"
 !define UNLOCK_PROVIDER "Software\Microsoft\Windows\CurrentVersion\Authentication\Credential Providers\${UNLOCK_CLSID}"
 !define UNLOCK_COM "Software\Classes\CLSID\${UNLOCK_CLSID}"
-!define PRODUCT_SERVICE_NAME "CrossDeskService"
-!define REPAIR_FILENAME "Repair-CrossDesk-Service.cmd"
+!define PRODUCT_SERVICE_NAME "VendiDeskService"
+!define REPAIR_FILENAME "Repair-VendiDesk-Service.cmd"
 !define REPAIR_SHORTCUT "VendiDesk Service Repair.lnk"
 ; VendiDesk: name of the repair shortcut in upstream builds, removed on upgrade.
 !define OLD_REPAIR_SHORTCUT "CrossDesk 服务修复.lnk"
@@ -40,7 +40,7 @@ RequestExecutionLevel admin
 !include "MUI.nsh"
 !include "nsDialogs.nsh"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TEXT "Setup will install ${BRAND_NAME} and prepare the Amyuni virtual display driver and the VB-CABLE virtual audio device from VB-Audio. Drivers that are already installed are reused.$\r$\n$\r$\nVB-CABLE is donationware: you can support its author or buy a licence at www.vb-cable.com.$\r$\n$\r$\n${BRAND_NAME} is a modified version of CrossDesk."
+!define MUI_WELCOMEPAGE_TEXT "Setup will install ${BRAND_NAME} and prepare the Amyuni virtual display driver and the VB-CABLE virtual audio device from VB-Audio. Drivers that are already installed are reused.$\r$\n$\r$\nVB-CABLE is donationware: you can support its author or buy a licence at www.vb-cable.com.$\r$\n$\r$\n${BRAND_NAME} is free software under the GNU GPL-3.0 licence. Licence and copyright details: in the app, About > licences."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -82,6 +82,22 @@ Function .onInit
     StrCpy $InstallFailureCode 1
     ${IfNot} ${AtLeastWin10}
         MessageBox MB_ICONSTOP|MB_OK "${BRAND_NAME} needs Windows 10 or later." /SD IDOK
+        SetErrorLevel 1
+        Abort
+    ${EndIf}
+    ; VendiDesk: builds before 2026-12-15 installed under the old internal
+    ; name (folder, service and registry). Two copies would fight over the
+    ; screen and the service, so ask for the old one to be removed first.
+    SetRegView 32
+    ReadRegStr $0 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\CrossDesk" "UninstallString"
+    ${If} $0 == ""
+    ${AndIf} ${RunningX64}
+        SetRegView 64
+        ReadRegStr $0 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\CrossDesk" "UninstallString"
+    ${EndIf}
+    SetRegView 32
+    ${If} $0 != ""
+        MessageBox MB_ICONSTOP|MB_OK "An earlier version of ${BRAND_NAME} is installed on this PC.$\r$\n$\r$\nRemove it first: Settings > Apps > Installed apps > ${BRAND_NAME} > Uninstall. Then run this installer again." /SD IDOK
         SetErrorLevel 1
         Abort
     ${EndIf}
@@ -145,19 +161,19 @@ Function VendiDeskCheckEnrolCode
 FunctionEnd
 
 Name "${BRAND_NAME} ${PRODUCT_VERSION}"
-OutFile "crossdesk-win-${TARGET_ARCH}-${PRODUCT_VERSION}.exe"
+OutFile "VendiDesk-win-${TARGET_ARCH}-${PRODUCT_VERSION}.exe"
 VIProductVersion "${PRODUCT_VERSION_NUMERIC}"
 VIAddVersionKey /LANG=1033 "CompanyName" "VendiDesk"
 VIAddVersionKey /LANG=1033 "FileDescription" "VendiDesk Installer"
 VIAddVersionKey /LANG=1033 "FileVersion" "${PRODUCT_VERSION}"
-VIAddVersionKey /LANG=1033 "LegalCopyright" "Copyright (C) CrossDesk contributors. Modified by VendiDesk."
-VIAddVersionKey /LANG=1033 "OriginalFilename" "crossdesk-win-${TARGET_ARCH}-${PRODUCT_VERSION}.exe"
+VIAddVersionKey /LANG=1033 "LegalCopyright" "GPL-3.0 licensed. Copyright notices: About > licences."
+VIAddVersionKey /LANG=1033 "OriginalFilename" "VendiDesk-win-${TARGET_ARCH}-${PRODUCT_VERSION}.exe"
 VIAddVersionKey /LANG=1033 "ProductName" "${BRAND_NAME}"
 VIAddVersionKey /LANG=1033 "ProductVersion" "${PRODUCT_VERSION}"
 !if "${TARGET_ARCH}" == "x64"
-    InstallDir "$PROGRAMFILES64\CrossDesk"
+    InstallDir "$PROGRAMFILES64\VendiDesk"
 !else
-    InstallDir "$PROGRAMFILES\CrossDesk"
+    InstallDir "$PROGRAMFILES\VendiDesk"
 !endif
 InstallDirRegKey HKCU "Software\${PRODUCT_NAME}" "InstallDir"
 ShowInstDetails show
@@ -169,7 +185,7 @@ Section "MainSection"
         Goto installApp
     ${EndIf}
     ; Check if CrossDesk is running
-    StrCpy $1 "CrossDesk.exe"
+    StrCpy $1 "VendiDesk.exe"
     
     nsProcess::_FindProcess "$1"
     Pop $R0
@@ -194,7 +210,7 @@ installApp:
     ${If} ${RunningX64}
         SetRegView 64
     ${EndIf}
-    ReadRegDWORD $UnattendedBeforeInstall HKLM "Software\CrossDesk\Unattended" "Enabled"
+    ReadRegDWORD $UnattendedBeforeInstall HKLM "Software\VendiDesk\Unattended" "Enabled"
     SetRegView 32
     Call StopInstalledService
 
@@ -203,23 +219,23 @@ installApp:
     SetOverwrite on
 
     ; Main application executable path
-    File /oname=CrossDesk.exe "${APP_BUILD_DIR}\crossdesk.exe"
-    File "${APP_BUILD_DIR}\crossdesk_updater.exe"
+    File /oname=VendiDesk.exe "${APP_BUILD_DIR}\vendidesk.exe"
+    File "${APP_BUILD_DIR}\vendidesk_updater.exe"
     ; Bundle service-side binaries required by the Windows service flow
-    File "${APP_BUILD_DIR}\crossdesk_service.exe"
-    File "${APP_BUILD_DIR}\crossdesk_session_helper.exe"
+    File "${APP_BUILD_DIR}\vendidesk_service.exe"
+    File "${APP_BUILD_DIR}\vendidesk_session_helper.exe"
     ; Publish the repair entry before service registration or verification can fail.
     File "/oname=${REPAIR_FILENAME}" "${REPAIR_SCRIPT}"
     SetShellVarContext all
     Delete "$SMPROGRAMS\${OLD_REPAIR_SHORTCUT}"  ; VendiDesk
-    CreateShortCut "$SMPROGRAMS\${REPAIR_SHORTCUT}" "$INSTDIR\${REPAIR_FILENAME}" "" "$INSTDIR\CrossDesk.exe"
+    CreateShortCut "$SMPROGRAMS\${REPAIR_SHORTCUT}" "$INSTDIR\${REPAIR_FILENAME}" "" "$INSTDIR\VendiDesk.exe"
     SetShellVarContext current
-    File "${APP_BUILD_DIR}\crossdesk_privacy_cursor_helper.exe"
-    File "${APP_BUILD_DIR}\crossdesk_privacy_window.dll"
+    File "${APP_BUILD_DIR}\vendidesk_privacy_cursor_helper.exe"
+    File "${APP_BUILD_DIR}\vendidesk_privacy_window.dll"
     ; Require the Slint runtime so an incomplete build cannot be packaged.
     File "${APP_BUILD_DIR}\slint_cpp.dll"
     ; Bundle the remaining runtime DLLs from the release output directory
-    File /x crossdesk_unlock.dll /x crossdesk_privacy_window.dll /x slint_cpp.dll "${APP_BUILD_DIR}\*.dll"
+    File /x vendidesk_unlock.dll /x vendidesk_privacy_window.dll /x slint_cpp.dll "${APP_BUILD_DIR}\*.dll"
     ; Amyuni usbmmidd_v2 virtual display driver for headless hosts. xmake
     ; copies apps\desktop\resources\windows\usbmmidd_v2 into the release
     ; output directory after building crossdesk; its License.txt ships with it.
@@ -236,10 +252,10 @@ installApp:
         ${IfNot} ${RunningX64}
     !endif
         SetOutPath "$SYSDIR"
-        File "${APP_BUILD_DIR}\crossdesk_unlock.dll"
-        WriteRegStr HKLM "${UNLOCK_COM}\InprocServer32" "" "$SYSDIR\crossdesk_unlock.dll"
+        File "${APP_BUILD_DIR}\vendidesk_unlock.dll"
+        WriteRegStr HKLM "${UNLOCK_COM}\InprocServer32" "" "$SYSDIR\vendidesk_unlock.dll"
         WriteRegStr HKLM "${UNLOCK_COM}\InprocServer32" "ThreadingModel" "Apartment"
-        WriteRegStr HKLM "${UNLOCK_PROVIDER}" "" "CrossDesk"
+        WriteRegStr HKLM "${UNLOCK_PROVIDER}" "" "VendiDesk"
         SetOutPath "$INSTDIR"
     !if "${TARGET_ARCH}" == "x64"
         ${EnableX64FSRedirection}
@@ -254,7 +270,7 @@ installApp:
     ; Import the previous user's startup preference after installing service
     ; binaries. The migration CLI also runs during a silent updater install.
     ClearErrors
-    ExecWait '"$INSTDIR\CrossDesk.exe" --autostart-migrate' $0
+    ExecWait '"$INSTDIR\VendiDesk.exe" --autostart-migrate' $0
     ${If} ${Errors}
     ${OrIf} $0 != 0
         DetailPrint "${BRAND_NAME} will retry auto-start migration on the next launch."
@@ -271,7 +287,7 @@ installApp:
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "InstallLocation" "$INSTDIR"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "Publisher" "${PRODUCT_PUBLISHER}"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "URLInfoAbout" "${PRODUCT_WEB_SITE}"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "DisplayIcon" "$INSTDIR\CrossDesk.exe"
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "DisplayIcon" "$INSTDIR\VendiDesk.exe"
     WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "NoModify" 1
     WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "NoRepair" 1
     WriteRegStr HKCU "Software\${PRODUCT_NAME}" "InstallDir" "$INSTDIR"
@@ -284,23 +300,23 @@ SectionEnd
 Function VendiDeskSetUp
     ${If} $VendiDeskEnrolCode != ""
         ClearErrors
-        ExecWait '"$INSTDIR\CrossDesk.exe" --enrol $VendiDeskEnrolCode' $0
+        ExecWait '"$INSTDIR\VendiDesk.exe" --enrol $VendiDeskEnrolCode' $0
         ${If} ${Errors}
         ${OrIf} $0 != 0
             DetailPrint "VendiDesk: could not store the enrolment code."
             IfSilent +2
-            MessageBox MB_ICONEXCLAMATION|MB_OK "VendiDesk could not store the enrolment code. Run CrossDesk.exe --enrol CODE from the VendiDesk folder as administrator."
+            MessageBox MB_ICONEXCLAMATION|MB_OK "VendiDesk could not store the enrolment code. Run VendiDesk.exe --enrol CODE from the VendiDesk folder as administrator."
             SetErrorLevel 3
         ${EndIf}
     ${EndIf}
     ${If} $VendiDeskUnattended = 1
         ClearErrors
-        ExecWait '"$INSTDIR\CrossDesk.exe" --unattended-enable' $0
+        ExecWait '"$INSTDIR\VendiDesk.exe" --unattended-enable' $0
         ${If} ${Errors}
         ${OrIf} $0 != 0
             DetailPrint "VendiDesk: could not switch on unattended access."
             IfSilent +2
-            MessageBox MB_ICONEXCLAMATION|MB_OK "VendiDesk could not switch on unattended access. Run CrossDesk.exe --unattended-enable from the VendiDesk folder as administrator."
+            MessageBox MB_ICONEXCLAMATION|MB_OK "VendiDesk could not switch on unattended access. Run VendiDesk.exe --unattended-enable from the VendiDesk folder as administrator."
             SetErrorLevel 4
         ${EndIf}
     ${EndIf}
@@ -308,15 +324,15 @@ FunctionEnd
 
 Section -AdditionalIcons
     ; Desktop shortcut
-    CreateShortCut "$DESKTOP\${BRAND_NAME}.lnk" "$INSTDIR\CrossDesk.exe" "" "$INSTDIR\CrossDesk.exe"
+    CreateShortCut "$DESKTOP\${BRAND_NAME}.lnk" "$INSTDIR\VendiDesk.exe" "" "$INSTDIR\VendiDesk.exe"
 
     ; Start menu shortcut
-    CreateShortCut "$SMPROGRAMS\${BRAND_NAME}.lnk" "$INSTDIR\CrossDesk.exe" "" "$INSTDIR\CrossDesk.exe"
+    CreateShortCut "$SMPROGRAMS\${BRAND_NAME}.lnk" "$INSTDIR\VendiDesk.exe" "" "$INSTDIR\VendiDesk.exe"
 SectionEnd
 
 Section "Uninstall"
     ; Check if CrossDesk is running
-    StrCpy $1 "CrossDesk.exe"
+    StrCpy $1 "VendiDesk.exe"
     
     nsProcess::_FindProcess "$1"
     Pop $R0
@@ -339,10 +355,10 @@ cancelUninstall:
 
 uninstallApp:
     ClearErrors
-    ExecWait '"$INSTDIR\CrossDesk.exe" --autostart-uninstall' $0
+    ExecWait '"$INSTDIR\VendiDesk.exe" --autostart-uninstall' $0
     ${If} ${Errors}
     ${OrIf} $0 != 0
-        MessageBox MB_ICONEXCLAMATION|MB_OK "Could not remove ${BRAND_NAME} auto-start. Remove any remaining CrossDesk Autostart tasks in Task Scheduler."
+        MessageBox MB_ICONEXCLAMATION|MB_OK "Could not remove ${BRAND_NAME} auto-start. Remove any remaining VendiDesk Autostart tasks in Task Scheduler."
     ${EndIf}
 
     ; LogonUI loads this DLL as SYSTEM. Always use the native, protected
@@ -355,7 +371,7 @@ uninstallApp:
     !endif
         DeleteRegKey HKLM "${UNLOCK_PROVIDER}"
         DeleteRegKey HKLM "${UNLOCK_COM}"
-        Delete /REBOOTOK "$SYSDIR\crossdesk_unlock.dll"
+        Delete /REBOOTOK "$SYSDIR\vendidesk_unlock.dll"
     !if "${TARGET_ARCH}" == "x64"
         ${EnableX64FSRedirection}
         SetRegView 32
@@ -366,7 +382,7 @@ uninstallApp:
     Call un.UnregisterInstalledService
     ${If} $PurgeLocalData == ${BST_CHECKED}
         ClearErrors
-        ExecWait '"$INSTDIR\CrossDesk.exe" --purge-local-data' $0
+        ExecWait '"$INSTDIR\VendiDesk.exe" --purge-local-data' $0
         ${If} ${Errors}
         ${OrIf} $0 != 0
             MessageBox MB_ICONSTOP|MB_OK "Not all ${BRAND_NAME} data could be removed. Close any programs using these files, then run the uninstaller again." /SD IDOK
@@ -377,12 +393,12 @@ uninstallApp:
     Call un.RemoveUsbmmiddDriver
 
     ; Delete main executable and uninstaller
-    Delete "$INSTDIR\CrossDesk.exe"
-    Delete "$INSTDIR\crossdesk_updater.exe"
-    Delete "$INSTDIR\crossdesk_service.exe"
-    Delete "$INSTDIR\crossdesk_session_helper.exe"
-    Delete "$INSTDIR\crossdesk_privacy_cursor_helper.exe"
-    Delete "$INSTDIR\crossdesk_privacy_window.dll"
+    Delete "$INSTDIR\VendiDesk.exe"
+    Delete "$INSTDIR\vendidesk_updater.exe"
+    Delete "$INSTDIR\vendidesk_service.exe"
+    Delete "$INSTDIR\vendidesk_session_helper.exe"
+    Delete "$INSTDIR\vendidesk_privacy_cursor_helper.exe"
+    Delete "$INSTDIR\vendidesk_privacy_window.dll"
     Delete "$INSTDIR\uninstall.exe"
 
     ; Leave the install directory before removing it
@@ -410,7 +426,7 @@ SectionEnd
 !macro PrepareDriver name argument
     DetailPrint "Preparing ${name}"
     ClearErrors
-    ExecWait '"$INSTDIR\CrossDesk.exe" ${argument}' $0
+    ExecWait '"$INSTDIR\VendiDesk.exe" ${argument}' $0
     ${If} ${Errors}
         StrCpy $0 1603
     ${EndIf}
@@ -469,7 +485,7 @@ Function LaunchApp
     ${If} $UpdateMode = 1
         Return
     ${EndIf}
-    Exec "$INSTDIR\CrossDesk.exe"
+    Exec "$INSTDIR\VendiDesk.exe"
 FunctionEnd
 
 Function .onInstFailed
@@ -477,12 +493,12 @@ Function .onInstFailed
 FunctionEnd
 
 Function StopInstalledService
-    IfFileExists "$INSTDIR\CrossDesk.exe" 0 stop_with_sc
-    IfFileExists "$INSTDIR\crossdesk_service.exe" 0 stop_with_sc
+    IfFileExists "$INSTDIR\VendiDesk.exe" 0 stop_with_sc
+    IfFileExists "$INSTDIR\vendidesk_service.exe" 0 stop_with_sc
 
     DetailPrint "Stopping existing ${BRAND_NAME} service"
     ClearErrors
-    ExecWait '"$INSTDIR\CrossDesk.exe" --service-stop' $0
+    ExecWait '"$INSTDIR\VendiDesk.exe" --service-stop' $0
     ${IfNot} ${Errors}
     ${AndIf} $0 = 0
         Return
@@ -505,13 +521,13 @@ stop_with_sc:
 FunctionEnd
 
 Function RegisterInstalledService
-    IfFileExists "$INSTDIR\CrossDesk.exe" 0 missing_service_binary
-    IfFileExists "$INSTDIR\crossdesk_service.exe" 0 missing_service_binary
-    IfFileExists "$INSTDIR\crossdesk_session_helper.exe" 0 missing_service_binary
+    IfFileExists "$INSTDIR\VendiDesk.exe" 0 missing_service_binary
+    IfFileExists "$INSTDIR\vendidesk_service.exe" 0 missing_service_binary
+    IfFileExists "$INSTDIR\vendidesk_session_helper.exe" 0 missing_service_binary
 
     DetailPrint "Registering ${BRAND_NAME} service"
     ClearErrors
-    ExecWait '"$INSTDIR\CrossDesk.exe" --service-install' $0
+    ExecWait '"$INSTDIR\VendiDesk.exe" --service-install' $0
     ${If} ${Errors}
     ${OrIf} $0 != 0
         DetailPrint "Failed to register the ${BRAND_NAME} service."
@@ -544,15 +560,15 @@ Function VerifyUnattendedUpgrade
     ${If} ${RunningX64}
         SetRegView 64
     ${EndIf}
-    ReadRegDWORD $1 HKLM "Software\CrossDesk\Unattended" "Enabled"
+    ReadRegDWORD $1 HKLM "Software\VendiDesk\Unattended" "Enabled"
     SetRegView 32
     ${If} $1 = 1
     ${OrIf} $UnattendedBeforeInstall = 1
         ClearErrors
-        ExecWait '"$INSTDIR\CrossDesk.exe" --service-start' $0
+        ExecWait '"$INSTDIR\VendiDesk.exe" --service-start' $0
         ${IfNot} ${Errors}
         ${AndIf} $0 = 0
-            nsExec::ExecToLog '"$INSTDIR\crossdesk_service.exe" --verify-upgrade "${SERVICE_BUILD_ID}"'
+            nsExec::ExecToLog '"$INSTDIR\vendidesk_service.exe" --verify-upgrade "${SERVICE_BUILD_ID}"'
             Pop $0
             StrCmp $0 "0" verified_upgrade
         ${EndIf}
@@ -566,15 +582,15 @@ Function un.UnregisterInstalledService
     ${If} ${RunningX64}
         SetRegView 64
     ${EndIf}
-    DeleteRegKey HKLM "Software\CrossDesk\Unattended"
+    DeleteRegKey HKLM "Software\VendiDesk\Unattended"
     SetRegView 32
-    IfFileExists "$INSTDIR\CrossDesk.exe" 0 unregister_with_sc
+    IfFileExists "$INSTDIR\VendiDesk.exe" 0 unregister_with_sc
 
     DetailPrint "Stopping ${BRAND_NAME} service"
-    ExecWait '"$INSTDIR\CrossDesk.exe" --service-stop' $0
+    ExecWait '"$INSTDIR\VendiDesk.exe" --service-stop' $0
     ${If} $0 = 0
         DetailPrint "Removing ${BRAND_NAME} service"
-        ExecWait '"$INSTDIR\CrossDesk.exe" --service-uninstall' $0
+        ExecWait '"$INSTDIR\VendiDesk.exe" --service-uninstall' $0
         ${If} $0 = 0
             Return
         ${EndIf}
@@ -599,7 +615,7 @@ unregister_with_sc:
     ${EndIf}
 FunctionEnd
 
-; The installer or first headless session records HKLM\SOFTWARE\CrossDesk\
+; The installer or first headless session records HKLM\SOFTWARE\VendiDesk\
 ; UsbmmiddDriverInstalled in the 64-bit registry view. Only a driver CrossDesk
 ; installed is removed here; one set up by the user for other software stays.
 ; The native driver installer resolves usbmmIdd.dll relative to the working

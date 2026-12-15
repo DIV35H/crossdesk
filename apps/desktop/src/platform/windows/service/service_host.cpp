@@ -42,7 +42,7 @@ using Json = nlohmann::json;
 constexpr char kSecureDesktopKeyboardIpcCommandPrefix[] = "secure-input-key:";
 constexpr char kSecureDesktopMouseIpcCommandPrefix[] = "secure-input-mouse:";
 constexpr char kRelativeMouseIpcCommandPrefix[] = "secure-input-relative-mouse:";
-constexpr wchar_t kCrossDeskClientProcessName[] = L"crossdesk.exe";
+constexpr wchar_t kCrossDeskClientProcessName[] = L"vendidesk.exe";
 constexpr DWORD kCrossDeskClientMonitorIntervalMs = 1000;
 constexpr ULONGLONG kCrossDeskClientMonitorStartupGraceMs = 5000;
 constexpr ULONGLONG kSasSecureDesktopGraceMs = 15000;
@@ -117,7 +117,7 @@ std::wstring QuoteWindowsArgument(const std::wstring& value) {
 void InitializeServiceLogger() {
   static std::once_flag once_flag;
   std::call_once(once_flag, []() {
-    PathManager path_manager("CrossDesk");
+    PathManager path_manager("VendiDesk");
     std::filesystem::path log_path = path_manager.GetLogPath() / "service";
     if (!log_path.empty() && path_manager.CreateDirectories(log_path)) {
       InitLogger(log_path);
@@ -1095,7 +1095,7 @@ int CrossDeskServiceHost::InitializeRuntime() {
     client_process_monitor_thread_ =
         std::thread(&CrossDeskServiceHost::ClientProcessMonitorLoop, this);
   }
-  LOG_INFO("CrossDesk service runtime initialized, session_id={}",
+  LOG_INFO("VendiDesk service runtime initialized, session_id={}",
            active_session_id_);
   return 0;
 }
@@ -1232,7 +1232,7 @@ bool CrossDeskServiceHost::LaunchUnattendedHost(DWORD session_id) {
         "Repaired machine identity directory permissions before host launch: {}",
         directory_diagnostic);
   }
-  const auto executable = platform::SiblingExecutablePath(L"CrossDesk.exe");
+  const auto executable = platform::SiblingExecutablePath(L"VendiDesk.exe");
   if (executable.empty()) {
     LOG_ERROR("Cannot resolve the unattended host next to the running service");
     return false;
@@ -1242,7 +1242,7 @@ bool CrossDeskServiceHost::LaunchUnattendedHost(DWORD session_id) {
   if (FAILED(CoCreateGuid(&nonce)) || !StringFromGUID2(nonce, guid, 40))
     return false;
   const std::wstring event_name =
-      L"Global\\CrossDeskUnattendedStop-" + std::wstring(guid);
+      L"Global\\VendiDeskUnattendedStop-" + std::wstring(guid);
   PSECURITY_DESCRIPTOR descriptor = nullptr;
   if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
           L"D:P(A;;GA;;;SY)", SDDL_REVISION_1, &descriptor, nullptr))
@@ -1380,7 +1380,7 @@ int CrossDeskServiceHost::RunServiceLoop(bool as_service) {
 
   if (console_mode_) {
     SetConsoleCtrlHandler(&CrossDeskServiceHost::ConsoleControlHandler, TRUE);
-    std::cout << "CrossDesk service running in console mode. Press "
+    std::cout << "VendiDesk service running in console mode. Press "
                  "Ctrl+C to stop."
               << std::endl;
   }
@@ -1711,7 +1711,7 @@ std::string CrossDeskServiceHost::ResolveInteractiveDesktopLocked(
 }
 
 std::wstring CrossDeskServiceHost::GetSessionHelperPath() const {
-  return platform::SiblingExecutablePath(L"crossdesk_session_helper.exe").wstring();
+  return platform::SiblingExecutablePath(L"vendidesk_session_helper.exe").wstring();
 }
 
 std::wstring CrossDeskServiceHost::GetSessionHelperStopEventName(
@@ -2784,7 +2784,7 @@ ServiceRegistrationState QueryCrossDeskServiceRegistration(
   if (config->dwStartType == SERVICE_DISABLED ||
       !std::filesystem::is_regular_file(expected, error) ||
       !std::filesystem::is_regular_file(
-          expected.parent_path() / L"crossdesk_session_helper.exe", error)) {
+          expected.parent_path() / L"vendidesk_session_helper.exe", error)) {
     return ServiceRegistrationState::repair_required;
   }
   return ServiceRegistrationState::current;
@@ -2888,7 +2888,7 @@ bool RepairCrossDeskService(const std::wstring& binary_path) {
   std::error_code error;
   if (!std::filesystem::is_regular_file(service_path, error) ||
       !std::filesystem::is_regular_file(
-          service_path.parent_path() / L"crossdesk_session_helper.exe", error)) {
+          service_path.parent_path() / L"vendidesk_session_helper.exe", error)) {
     LOG_ERROR("Service repair failed: service binaries missing");
     return false;
   }

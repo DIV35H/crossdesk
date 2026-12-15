@@ -29,7 +29,7 @@ struct CloseClipboardOnExit {
 };
 
 HWND ClipboardOwnerWindow() {
-  static HWND owner = CreateWindowExW(0, L"STATIC", L"CrossDesk clipboard",
+  static HWND owner = CreateWindowExW(0, L"STATIC", L"VendiDesk clipboard",
       0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, GetModuleHandleW(nullptr), nullptr);
   return owner;
 }

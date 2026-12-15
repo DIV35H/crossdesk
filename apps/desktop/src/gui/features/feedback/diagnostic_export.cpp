@@ -320,7 +320,7 @@ ExportResult ExportDiagnostics(const DiagnosticLogDirectories& directories,
   if (entries.empty()) return {logs.read_failed ? ExportError::read_failed : ExportError::no_logs};
   const auto& identity = GetBuildIdentity();
   std::string info =
-      "CrossDesk diagnostics\nVersion: " + version +
+      "VendiDesk diagnostics\nVersion: " + version +
       "\nCrossDesk commit: " + identity.crossdesk_revision +
       "\nCrossDesk source state: " + identity.crossdesk_state +
       "\nMiniRTC commit: " + identity.minirtc_revision +

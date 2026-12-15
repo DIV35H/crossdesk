@@ -1520,7 +1520,7 @@ export component MainWindow inherits Window {
             toggled(lan) => { root.select-connection-mode(lan); }
         }
         open-gallery-button := WorkbenchButton {
-            visible: !root.gallery-mode;
+            visible: false;  // VendiDesk: this PC is only supported, it does not connect out
             x: connection-mode-switch.visible ? connection-mode-switch.x + connection-mode-switch.width + 8px : 20px;
             y: connection-mode-switch.y;
             width: 80px; height: 28px;
@@ -1606,7 +1606,7 @@ export component MainWindow inherits Window {
             z: 1;
             local-card := WorkbenchCard {
                 x: 0px; y: 0px;
-                width: (parent.width - 16px) / 2; height: parent.height;
+                width: parent.width; height: parent.height;  // VendiDesk: the only card
                 Text { x: 16px; y: 14px; width: parent.width - 32px; height: 24px; overflow: elide; text: UiStrings.local-desktop; font-size: 16px; font-weight: 600; color: WorkbenchStyle.text; }
                 Text { x: 16px; y: 38px; width: parent.width - 32px; height: 29px; wrap: word-wrap; text: root.lan-mode ? GalleryStrings.texts[69] : GalleryStrings.texts[70]; font-size: 11px; color: WorkbenchStyle.muted-text; overflow: elide; }
                 local-address-label := Text { x: 16px; y: 68px; height: 18px; text: root.lan-mode ? GalleryStrings.texts[71] : UiStrings.local-id; font-size: 12px; color: WorkbenchStyle.muted-text; vertical-alignment: top; }
@@ -1915,6 +1915,7 @@ export component MainWindow inherits Window {
                 }
             }
             WorkbenchCard {
+                visible: false;  // VendiDesk: no outgoing connections from this app
                 x: local-card.width + 16px; y: 0px; width: local-card.width; height: parent.height;
                 Text { x: 16px; y: 14px; width: parent.width - 32px; height: 24px; overflow: elide; text: UiStrings.remote-desktop; font-size: 16px; font-weight: 600; color: WorkbenchStyle.text; }
                 Text { x: 16px; y: 38px; width: parent.width - 32px; height: 29px; wrap: word-wrap; text: root.lan-mode ? GalleryStrings.texts[235] : GalleryStrings.texts[84]; font-size: 11px; color: WorkbenchStyle.muted-text; overflow: elide; }
@@ -2000,8 +2001,15 @@ export component MainWindow inherits Window {
             }
         }
 
+        // VendiDesk: instead of recent connections, a short note for the user.
+        Text {
+            x: 20px; y: 270px; width: parent.width - 40px; height: 120px;
+            text: "Your IT technician can connect to this PC to help you.\nOnly share this PC's ID and password with your own IT support team.";
+            font-size: 13px; color: WorkbenchStyle.muted-text; wrap: word-wrap; vertical-alignment: top;
+        }
         // Recent connections: previews, presence badges, and separate primary/overflow actions.
         recent-panel := TouchArea {
+            visible: false;  // VendiDesk: removed
             y: 254px;
             height: parent.height - self.y;
             // This observer survives model resets that destroy hovered cards

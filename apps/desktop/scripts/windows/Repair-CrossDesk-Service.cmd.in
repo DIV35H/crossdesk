@@ -2,9 +2,9 @@
 setlocal EnableExtensions DisableDelayedExpansion
 chcp 65001 >nul
 title VendiDesk Service Repair
-set "CROSSDESK_REPAIR_APP=%~dp0CrossDesk.exe"
+set "CROSSDESK_REPAIR_APP=%~dp0VendiDesk.exe"
 if not exist "%CROSSDESK_REPAIR_APP%" goto missing
-if not exist "%~dp0crossdesk_service.exe" goto missing
+if not exist "%~dp0vendidesk_service.exe" goto missing
 
 echo Repairing the VendiDesk service. Allow the Windows administrator prompt. Current remote sessions will drop briefly.
 "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command ^
@@ -13,7 +13,7 @@ set "result=%errorlevel%"
 if not "%result%"=="0" goto repair_failed
 
 echo Checking the running service and the unattended host. This takes up to about two minutes.
-"%~dp0crossdesk_service.exe" --verify-upgrade "@PACKAGE_BUILD_ID@"
+"%~dp0vendidesk_service.exe" --verify-upgrade "@PACKAGE_BUILD_ID@"
 set "result=%errorlevel%"
 if not "%result%"=="0" goto verify_failed
 echo Service repair and version check finished. You can connect again now.

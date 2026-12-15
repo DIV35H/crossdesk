@@ -14,9 +14,9 @@ Scope of this step ("light rebrand", desktop app, Windows first):
   * the product name people see on screen and in the Windows installer
   * icons (same file names, new pictures)
 
-Deliberately NOT changed yet (internal identity, see vendidesk/CHANGES.md):
-program file names (CrossDesk.exe), the Windows service name, data folders,
-registry keys, the `crossdesk` code namespace, protocol labels, the
+Program file names, the Windows service, data folders and registry keys are
+renamed by the next step, vendidesk/rename_identity.py (run it after this one).
+Still not changed: the `crossdesk` code namespace, protocol labels, the
 "CrossDesk Message Spacing" font, and the Android / iOS / HarmonyOS apps.
 """
 from pathlib import Path

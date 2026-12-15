@@ -107,3 +107,37 @@ access from the app can require a sign-in) and "Open in app" from the portal.
   addresses" and the self-hosted server switch are disabled in Settings, and
   the server "Edit" button is hidden. The ID/IP switch on the main screen is
   hidden because IP mode is off.
+
+## 2026-12-15 – Support-only app (no outgoing connections)
+
+- `apps/desktop/src/gui/runtime/connection_runtime.cpp` (`ConnectTo`) and
+  `apps/desktop/src/common/vendidesk_managed.{h,cpp}`
+  (`OutgoingConnectionsAllowed`, always false): the app can no longer start a
+  remote-control session. Technicians connect from the VendiDesk website.
+- `apps/desktop/src/gui/ui/main_window.slint`: the "Remote Desktop" card, the
+  "Recent Connections" list and the multi-device button are hidden; the
+  "Local Desktop" card fills the width, with a short note for the customer.
+
+## 2026-12-15 – CrossDesk name removed from everything users see (Windows)
+
+- New `vendidesk/rename_identity.py` (run after `rebrand.py`): program files
+  are now `VendiDesk.exe`, `vendidesk_service.exe`,
+  `vendidesk_session_helper.exe`, `vendidesk_updater.exe`,
+  `vendidesk_privacy_window.dll`, `vendidesk_privacy_cursor_helper.exe` and
+  `vendidesk_unlock.dll` (via `set_basename` in `apps/desktop/xmake/targets.lua`;
+  build target names unchanged). The Windows service is `VendiDeskService`
+  ("VendiDesk Service"); install folder `Program Files\VendiDesk`; registry
+  `HKLM\Software\VendiDesk`; Apps entry key `VendiDesk`; data folders and
+  scheduled tasks use "VendiDesk"; file properties, pop-up titles, lock-screen
+  label and other on-screen texts say VendiDesk. Installer output is
+  `VendiDesk-win-<arch>-<version>.exe`.
+- Copyright notices are not renamed. File properties now read "GPL-3.0
+  licensed. Copyright notices: About > licences." The installer welcome page
+  points there too, and About > licences now lists "CrossDesk (original
+  project, modified for VendiDesk)" with its GPL-3.0 text
+  (`apps/desktop/xmake/rules/about_resources.lua`, `about_panel.slint`).
+- `nsis_script.nsi`: stops with a message if a pre-rename build (Apps key
+  `CrossDesk`) is still installed, so two copies never run side by side.
+- `privacy_cover_renderer.cpp`: the privacy-screen banner is now English.
+- Not renamed (never shown to users): the `crossdesk` code namespace, window
+  class and pipe names, the embedded font name, macOS/Linux/mobile code.

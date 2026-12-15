@@ -80,7 +80,7 @@ jobs:
         shell: pwsh
         run: |
           $dir = "${{ github.workspace }}\apps\desktop\scripts\windows"
-          Copy-Item "$dir\crossdesk-win-x64-$env:VERSION_NUM.exe" "$dir\VendiDesk-win-x64-$env:VERSION_NUM-unsigned.exe"
+          Copy-Item "$dir\VendiDesk-win-x64-$env:VERSION_NUM.exe" "$dir\VendiDesk-win-x64-$env:VERSION_NUM-unsigned.exe"
           Get-FileHash "$dir\VendiDesk-win-x64-$env:VERSION_NUM-unsigned.exe" -Algorithm SHA256 | Format-List
 
       - name: Upload installer

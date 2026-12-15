@@ -11,7 +11,7 @@
 
 namespace crossdesk {
 namespace {
-constexpr wchar_t kRegistryKey[] = L"SOFTWARE\\CrossDesk\\Unattended";
+constexpr wchar_t kRegistryKey[] = L"SOFTWARE\\VendiDesk\\Unattended";
 
 uint64_t ProcessCreationTime(HANDLE process) {
   FILETIME created{}, exited{}, kernel{}, user{};
@@ -38,7 +38,7 @@ std::filesystem::path UnattendedLogPath() {
   // The logger opens and rotates files by name. Keep these writes in the
   // SYSTEM profile even when the machine identity directory needs recovery.
   const auto base = KnownFolder(FOLDERID_LocalAppData);
-  return base.empty() ? base : base / L"CrossDesk" / L"logs" / L"unattended";
+  return base.empty() ? base : base / L"VendiDesk" / L"logs" / L"unattended";
 }
 
 DWORD RemoveUninstallData() {

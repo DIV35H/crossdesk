@@ -177,7 +177,7 @@ export component AboutPanel inherits SettingsDialog {
                 }
                 for component[index] in root.components: VerticalLayout {
                     padding: 0px; spacing: 0px;
-                    if component.id != "crossdesk" && component.id != "openfec": AboutNavigationRow {
+                    if component.id != "openfec": AboutNavigationRow {  // VendiDesk: the original project is listed with its licence
                         title: component.name;
                         subtitle: component.version + " · " + component.license;
                         clicked => { root.component-index = index; root.page = AboutPage.component; }

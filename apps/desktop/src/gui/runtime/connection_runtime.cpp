@@ -12,6 +12,7 @@
 #include "localization.h"
 #include "platform/video_renderer.h"
 #include "rd_log.h"
+#include "vendidesk_managed.h"  // VendiDesk
 #include "rendering/video_frame_diagnostics.h"
 #include "screen_lock.h"
 #include "runtime/device_presence_request.h"
@@ -880,6 +881,12 @@ std::shared_ptr<GuiRuntime::RemoteSession> GuiRuntime::FindRemoteSession(
 int GuiRuntime::ConnectTo(const std::string& remote_id, const char* password,
                           bool remember_password, bool bypass_presence_check,
                           RemoteSession::StartMode mode) {
+  // VendiDesk: this app is only the PC being supported; technicians connect
+  // from the VendiDesk website. Outgoing connections are refused.
+  if (!vendidesk::OutgoingConnectionsAllowed()) {
+    LOG_WARN("VendiDesk: outgoing connections are disabled in this app");
+    return -1;
+  }
   const bool background = mode.background;
   if (!IdConnectionsAllowed()) return -1;
   const auto stale = FindRemoteSession(remote_id);

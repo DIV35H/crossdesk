@@ -201,4 +201,6 @@ std::string ComputerName() {
 #endif
 }
 
+bool OutgoingConnectionsAllowed() { return false; }
+
 }  // namespace crossdesk::vendidesk
