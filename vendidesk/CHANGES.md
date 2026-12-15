@@ -96,3 +96,14 @@ access from the app can require a sign-in) and "Open in app" from the portal.
   it connects to. Upstream checked this only when a web proxy was used, so on
   a direct connection any publicly trusted certificate would have been
   accepted.
+
+## 2026-12-15 – IP mode removed, server fixed
+
+- `config_center/config_center.{h,cpp}`: IP (direct LAN) connection mode is
+  off for every device and cannot be turned on; every connection goes through
+  our server, which checks who may connect. The server cannot be changed:
+  the app always uses the built-in address (`IsSelfHosted()` is always false).
+- `gui/ui/main_window.slint`: the network-mode choice, "listen on all
+  addresses" and the self-hosted server switch are disabled in Settings, and
+  the server "Edit" button is hidden. The ID/IP switch on the main screen is
+  hidden because IP mode is off.

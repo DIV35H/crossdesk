@@ -137,7 +137,7 @@ class ConfigCenter {
   bool IsIpDirectEnabled() const;
   // VendiDesk: a device in the VendiDesk device library never uses direct
   // LAN access, which would bypass the server's technician checks.
-  bool IsIpDirectOnly() const { return ip_direct_only_.load() && !vendidesk::IsManaged(); }
+  bool IsIpDirectOnly() const { return false; }  // VendiDesk: IP mode removed
   VIDEO_ENCODE_FORMAT GetVideoEncodeFormat() const;
   int GetVideoEncodeFormatIndex() const;
   MiniRtcVideoCodec GetPreferredVideoCodec() const;

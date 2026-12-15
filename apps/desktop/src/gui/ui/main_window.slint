@@ -3724,7 +3724,7 @@ export component MainWindow inherits Window {
                                 label: GalleryStrings.texts[257]; label-reserve: mode-select.width + 28px;
                                 mode-select := SettingsSelect {
                                     x: parent.width - self.width - 12px; y: 4px; width: 180px;
-                                    accessible-label: GalleryStrings.texts[257]; enabled: root.network-mode-editable;
+                                    accessible-label: GalleryStrings.texts[257]; enabled: false;  // VendiDesk: IP mode removed
                                     model: [GalleryStrings.texts[258], GalleryStrings.texts[247], GalleryStrings.texts[259]];
                                     enabled-options: [!root.ip-only-saved || root.can-change-ip-only,
                                         root.can-change-ip-only || root.ip-only-saved,
@@ -3743,7 +3743,7 @@ export component MainWindow inherits Window {
                             SettingsToggleRow {
                                 label: GalleryStrings.texts[206];
                                 checked <=> root.lan-listen-all-draft;
-                                enabled: root.ip-direct-enabled-draft;
+                                enabled: false;  // VendiDesk: IP mode removed
                             }
                             if root.proxy-mode-index == 0 || root.proxy-mode-index == 3: SettingsToggleRow {
                                 label: UiStrings.force-relay;
@@ -3758,12 +3758,13 @@ export component MainWindow inherits Window {
                             SettingsToggleRow {
                                 label: UiStrings.self-hosted;
                                 label-reserve: self-host-edit.width + 84px;
-                                checked <=> root.self-hosted-enabled; enabled: !root.settings-session-active && !root.ip-only-draft;
+                                // VendiDesk: the server is fixed; it cannot be changed here.
+                                checked <=> root.self-hosted-enabled; enabled: false;
                                 self-host-edit := SettingsButton {
                                     x: parent.width - self.width - 60px; y: 4px;
                                     width: self-host-edit-metrics.preferred-width + 24px; height: 28px;
                                     text: GalleryStrings.texts[118];
-                                    enabled: !root.settings-session-active && !root.ip-only-draft;
+                                    visible: false; enabled: false;
                                     clicked => { root.self-host-settings-open = true; }
                                     self-host-edit-metrics := Text {
                                         visible: false; accessible-role: none;

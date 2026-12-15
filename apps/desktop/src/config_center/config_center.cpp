@@ -1179,13 +1179,15 @@ SlintBackendPreference ConfigCenter::GetSlintBackend() const {
 ConfigCenter::LANGUAGE ConfigCenter::GetLanguage() const { return language_; }
 
 ConfigCenter::CONNECTION_MODE ConfigCenter::GetConnectionMode() const {
-  if (vendidesk::IsManaged()) return CONNECTION_MODE::DEVICE_ID;  // VendiDesk
+  // VendiDesk: IP (direct LAN) mode is removed; every connection goes through
+  // our server, which checks who may connect.
+  return CONNECTION_MODE::DEVICE_ID;
   if (ip_direct_only_) return CONNECTION_MODE::DIRECT_IP;
   return enable_ip_direct_ ? connection_mode_ : CONNECTION_MODE::DEVICE_ID;
 }
 
 bool ConfigCenter::IsIpDirectEnabled() const {
-  if (vendidesk::IsManaged()) return false;  // VendiDesk: library devices: no direct LAN access
+  return false;  // VendiDesk: IP (direct LAN) mode is removed
   // Keep LAN available until the Windows host acknowledges leaving IP-only.
   return ip_direct_only_ || enable_ip_direct_;
 }
@@ -1244,7 +1246,8 @@ int ConfigCenter::GetDefaultSignalServerPort() const {
   return server_port_default_;
 }
 
-bool ConfigCenter::IsSelfHosted() const { return enable_self_hosted_; }
+// VendiDesk: the server is fixed (the built-in default); users cannot change it.
+bool ConfigCenter::IsSelfHosted() const { return false; }
 
 bool ConfigCenter::IsEnableAutostart() const {
 #ifdef _WIN32
