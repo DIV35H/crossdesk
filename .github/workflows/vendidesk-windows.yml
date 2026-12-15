@@ -50,6 +50,17 @@ jobs:
       - name: Initialize submodules
         run: git submodule update --init --recursive
 
+      - name: Apply VendiDesk patches to MiniRTC
+        shell: bash
+        run: |
+          set -e
+          cd deps/submodules/minirtc
+          for p in ../../../vendidesk/patches/minirtc-*.patch; do
+            echo "applying $p"
+            git apply "$p"
+          done
+          git diff --stat
+
       - name: Ensure minimum Xmake version
         uses: ./.github/actions/ensure-xmake
         with:

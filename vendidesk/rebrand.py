@@ -31,7 +31,9 @@ HERE = Path(__file__).resolve().parent
 # ---- brand values -----------------------------------------------------------
 NAME = "VendiDesk"
 UPSTREAM = "CrossDesk"
-SERVER_HOST = "172.16.1.189"      # built-in server address (signal port stays 9099)
+SERVER_HOST = "vendidesk.tech360.com.fj"  # built-in server address
+# The built-in port (443) and English default were set by hand on 2026-12-15
+# (config_center.h/.cpp, runtime_state.h, controller_session.h); see CHANGES.md.
 PROJECT_URL = "https://github.com/DIV35H/crossdesk"
 ISSUES_URL = PROJECT_URL + "/issues"
 # -----------------------------------------------------------------------------

@@ -1,0 +1,22 @@
+VendiDesk change to MiniRTC (LGPL-3.0, like MiniRTC itself).
+Applied by .github/workflows/vendidesk-windows.yml; see vendidesk/CHANGES.md.
+
+diff --git a/src/ws/ws_client.cpp b/src/ws/ws_client.cpp
+index 295803b..69d2a66 100644
+--- a/src/ws/ws_client.cpp
++++ b/src/ws/ws_client.cpp
+@@ -921,11 +921,10 @@ bool WsClient::OnTlsVerify(bool preverified,
+   }
+ 
+   // A tunnel must authenticate the ID server named in the original URI.
+-#if defined(__ANDROID__)
++  // VendiDesk: always check that the certificate is for the server we asked
++  // for (name or IP address), not only when a proxy is used; otherwise any
++  // publicly trusted certificate would be accepted for our server.
+   constexpr bool verify_hostname = true;
+-#else
+-  const bool verify_hostname = !proxy_uri_.empty();
+-#endif
+   if (verify_hostname && preverified &&
+       !websocketpp::lib::asio::ssl::host_name_verification(
+           websocketpp::uri(uri_).get_host())(preverified, ctx)) {

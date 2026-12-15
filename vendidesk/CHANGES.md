@@ -76,3 +76,23 @@ access from the app can require a sign-in) and "Open in app" from the portal.
 - `Repair-CrossDesk-Service.cmd.in`: messages translated to English.
 - Unchanged on purpose: the install folder, file names, service name and
   registry keys, so upgrades over existing installs keep working.
+
+## 2026-12-15 – Public server address, English by default, certificate name check
+
+- **Built-in server** is now `vendidesk.tech360.com.fj`, port 443 (through
+  the Cloudflare tunnel, with a publicly trusted certificate), instead of
+  `172.16.1.189:9099`, whose self-made certificate Windows does not trust and
+  which is reachable only on the office network. Files:
+  `config_center/config_center.h`, `gui/runtime/runtime_state.h`,
+  `libs/controller/include/controller_session.h`, and the default of the
+  `CROSSDESK_PUBLIC_PROXY_WSS_PORT` build option (`xmake/options.lua`,
+  `xmake/targets.lua`).
+- **English by default.** New installs start in English. Existing installs
+  switch to English once (setting `vendidesk_language_set`); a language
+  chosen afterwards in Settings is kept (`config_center.{h,cpp}`).
+- **Certificate name check** (`vendidesk/patches/minirtc-verify-hostname.patch`,
+  applied to the MiniRTC submodule by the Windows build workflow): the app
+  now always checks that the server's certificate is issued for the address
+  it connects to. Upstream checked this only when a web proxy was used, so on
+  a direct connection any publicly trusted certificate would have been
+  accepted.

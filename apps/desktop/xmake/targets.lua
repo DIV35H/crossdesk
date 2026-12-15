@@ -621,7 +621,7 @@ function setup_targets()
     end
 
     target("config_center")
-        local proxy_port = tonumber(get_config("CROSSDESK_PUBLIC_PROXY_WSS_PORT") or "9099")
+        local proxy_port = tonumber(get_config("CROSSDESK_PUBLIC_PROXY_WSS_PORT") or "443")
         if not proxy_port or proxy_port % 1 ~= 0 or proxy_port < 1 or proxy_port > 65535 then
             raise("CROSSDESK_PUBLIC_PROXY_WSS_PORT must be in 1..65535")
         end

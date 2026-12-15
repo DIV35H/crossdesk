@@ -183,6 +183,14 @@ int ConfigCenter::Load(LoadMode mode) {
 
   language_ = LanguageFromSetting(
       ini_->GetLongValue(section_, "language", LanguageSettingValue(language_)));
+  // VendiDesk: switch existing installs to English once; a language chosen
+  // afterwards in Settings is kept.
+  if (!ini_->GetBoolValue(section_, "vendidesk_language_set", false)) {
+    language_ = LANGUAGE::ENGLISH;
+    ini_->SetLongValue(section_, "language", LanguageSettingValue(language_));
+    ini_->SetBoolValue(section_, "vendidesk_language_set", true);
+    persist_config_migration = true;
+  }
 
   enable_ip_direct_ = ini_->GetBoolValue(section_, "enable_ip_direct", true);
   ip_direct_only_ = ini_->GetBoolValue(section_, "ip_direct_only", false);
@@ -437,6 +445,7 @@ int ConfigCenter::StoreValues(
 int ConfigCenter::Save() {
   ini_->SetValue(section_, "slint_backend", SlintBackendName(GetSlintBackend()));
   ini_->SetLongValue(section_, "language", LanguageSettingValue(language_));
+  ini_->SetBoolValue(section_, "vendidesk_language_set", true);  // VendiDesk
   ini_->SetValue(section_, "connection_mode",
                 connection_mode_ == CONNECTION_MODE::DIRECT_IP ? "ip" : "id");
   ini_->SetBoolValue(section_, "enable_ip_direct", enable_ip_direct_);

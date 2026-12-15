@@ -215,7 +215,7 @@ class ConfigCenter {
   std::unique_ptr<IniStorage> ini_;
   const char* section_ = "Settings";
 
-  LANGUAGE language_ = LANGUAGE::SYSTEM;
+  LANGUAGE language_ = LANGUAGE::ENGLISH;  // VendiDesk: English by default
   CONNECTION_MODE connection_mode_ = CONNECTION_MODE::DEVICE_ID;
   bool enable_ip_direct_ = true;
   std::atomic<bool> ip_direct_only_{false};
@@ -231,9 +231,11 @@ class ConfigCenter {
   mutable std::mutex proxy_mutex_;
   ProxySettings proxy_;
   std::string signal_server_host_ = "";
-  std::string signal_server_host_default_ = "172.16.1.189";
+  // VendiDesk: our server through its public address (trusted certificate,
+  // reachable from any network).
+  std::string signal_server_host_default_ = "vendidesk.tech360.com.fj";
   int signal_server_port_ = 0;
-  int server_port_default_ = 9099;
+  int server_port_default_ = 443;
   bool enable_self_hosted_ = false;
   bool enable_autostart_ = false;
   bool enable_daemon_ = false;
