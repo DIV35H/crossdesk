@@ -531,8 +531,8 @@ missing_service_binary:
 FunctionEnd
 
 Function FailUnattendedUpgrade
-    DetailPrint "The service upgrade did not finish. Open \"VendiDesk Service Repair\" from the Start menu, or double-click $INSTDIR\${REPAIR_FILENAME}."
-    MessageBox MB_ICONSTOP|MB_OK "The service upgrade did not finish. Open \"VendiDesk Service Repair\" from the Start menu and allow the administrator prompt. You can also double-click this file:$\r$\n$INSTDIR\${REPAIR_FILENAME}" /SD IDOK
+    DetailPrint "The service upgrade did not finish. Open $\"VendiDesk Service Repair$\" from the Start menu, or double-click $INSTDIR\${REPAIR_FILENAME}."
+    MessageBox MB_ICONSTOP|MB_OK "The service upgrade did not finish. Open $\"VendiDesk Service Repair$\" from the Start menu and allow the administrator prompt. You can also double-click this file:$\r$\n$INSTDIR\${REPAIR_FILENAME}" /SD IDOK
     StrCpy $InstallFailureCode 42
     SetErrorLevel 42
     Abort
